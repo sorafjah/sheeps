@@ -1,6 +1,6 @@
 // 群れを まとめて描く：からだの部品ごとに 1回の描画で 200ぴきぶん
 import * as T from 'three';
-import * as G from './geo.js?v=1';
+import * as G from './geo.js?v=2';
 const {sin,cos,PI,max,min,abs,exp,hypot}=Math;
 export const U={uT:{value:0},uTouch:{value:new T.Vector4(0,-99,0,0)},uRim:{value:new T.Color('#fff')},uRimK:{value:.5},uSnow:{value:0}};
 const N3=`float hh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -63,7 +63,7 @@ export class Flock{
   blob(x,y,z,r,rz,yaw,k,up){if(k<=.01)return;q.setFromAxisAngle(Y,yaw);if(up){q2.setFromUnitVectors(Y,up);q.premultiply(q2)}m4.compose(v.set(x,y+.012,z),q,sc.set(r,1,rz));this.put('blob',m4,col.setRGB(k,1,1))}
   // 1ぴきを ならべる。s：pos,yaw,look(見た目),p(ポーズ),jig[4],up
   draw(s){const L=s.look,p=s.p,S=L.size,f=p.fold,leg=LEG*L.leg,fat=L.fat;
-    const cy=lerp(leg+RY*L.woolS*.80,RY*L.woolS*.86,f)*(1-abs(sin(p.roll))*.10)+p.lift;
+    const cy=lerp(leg+RY*L.woolS*(L.wool==='shorn'?.70:.80),RY*L.woolS*.86,f)*(1-abs(sin(p.roll))*.10)+p.lift+(s.bob||0);
     const sq=s.sq,sy=1+sq,sx=1-sq*.5;
     // からだ
     e.set(p.pitch,s.yaw,p.roll,'YXZ');q.setFromEuler(e);if(s.up&&s.up.y<.999){q2.setFromUnitVectors(Y,s.up);q.premultiply(q2)}if(s.spin){q.multiply(s.spin)}

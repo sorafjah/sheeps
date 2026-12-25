@@ -24,8 +24,8 @@ def main(which):
         for k,c in(('meadow',[0,.9,1.5,.28,.22,9.0]),('desk',[0,1.1,.6,.1,.34,11.5])):
             pg=op(f'place={k}&num=30',720,480);pg.evaluate(CAM,c);pg.evaluate(RUN,40);sv(sh(pg),'p-'+k,480,320)
     if 'card' in which:
-        pg=page(400,300);pg.goto(f'http://127.0.0.1:{PORT}/sheeps/tools/model.html');pg.wait_for_function('window.ok');keys=pg.evaluate("import('../js/cast.js?v=1').then(m=>m.CAST.map(c=>c.key))")
-        P={'moko':{},'taisho':{'p':{'neckP':-.15}},'pokan':{'p':{'neckR':.2}},'nemu':{'big':2.95,'p':{'eye':'sleep','neckP':.15,'neckR':.12}},'pyon':{'p':{'eye':'happy','lift':.22,'legs':1},'gait':1},'biku':{'p':{'eye':'wide','stiff':1}},'gon':{'p':{'neckP':.18}},'mee':{'p':{'open':1,'neckP':-.25,'eye':'happy'}},'koro':{'p':{'roll':3.14,'wig':1,'eye':'open'}},'mofu':{'p':{'neckR':.18}},'tsuru':{'p':{'eye':'open'}}}
+        pg=page(400,300);pg.goto(f'http://127.0.0.1:{PORT}/sheeps/tools/model.html');pg.wait_for_function('window.ok');keys=pg.evaluate("import('../js/cast.js?v=2').then(m=>m.CAST.map(c=>c.key))")
+        P={'moko':{},'taisho':{'p':{'neckP':-.15}},'pokan':{'p':{'neckR':.2}},'nemu':{'big':2.95,'p':{'eye':'sleep','neckP':.15,'neckR':.12}},'pyon':{'p':{'eye':'happy','lift':.22,'legs':1},'gait':1},'biku':{'p':{'eye':'wide','stiff':1}},'gon':{'p':{'neckP':.18}},'mee':{'p':{'open':1,'neckP':-.25,'eye':'happy'}},'koro':{'p':{'roll':3.14,'wig':1,'eye':'open'}},'mofu':{'p':{'neckR':.18}},'tsuru':{'p':{'eye':'open'}},'howa':{'p':{'neckP':-.18,'neckR':.28,'tongue':1}},'kun':{'p':{'neckP':.3,'reach':.6}},'don':{'p':{'neckP':.15}},'noso':{'p':{'eye':'open'}},'peta':{'p':{'fold':1,'lid':.45}}}
         for i,k in enumerate(keys):
             c=P.get(k,{});s=pg.evaluate("i=>__s=window.__m?0:0",0) if 0 else None
             im=img(pg.evaluate("""([i,o])=>{const s=mk(i,0,0,.30,o),z=s.look.size,w=Math.max(1,s.look.woolS**.8),d=(z<.7?3.5:o.big||2.65)*z*w;return shot([s],600,520,[d*.05,.62*z+d*.24,d],[.10*z,.50*z*w+(o.p&&o.p.lift?.1:0),.1],30)}""",[i,c]));sv(im,'c-'+k,300,260)

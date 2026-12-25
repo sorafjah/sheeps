@@ -1,7 +1,7 @@
 // わんこ：ゆびに ついてくる 牧羊犬（コーギー）
 import * as T from 'three';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
-import {felt} from './flock.js?v=1';import {paint,ball} from './geo.js?v=1';
+import {felt} from './flock.js?v=2';import {paint,ball} from './geo.js?v=2';
 const {sin,cos,PI,max,min,hypot,exp,atan2,abs}=Math,V3=T.Vector3;
 const mk=L=>mergeGeometries(L.map(([g,c,p,s=[1,1,1],r=[0,0,0]])=>{if(g.attributes.uv)g.deleteAttribute('uv');g=paint(g,c);g=g.index?g.toNonIndexed():g;g.applyMatrix4(new T.Matrix4().compose(new V3(...p),new T.Quaternion().setFromEuler(new T.Euler(...r)),new V3(...s)));return g}));
 export class Dog{

@@ -1,18 +1,18 @@
 // 群れの頭脳と からだの物理：つられる、ぶつかる、こける、のっかる
 import * as T from 'three';
-import {pose0,RX,RY,LEG} from './flock.js?v=1';
-import {member,PERS} from './cast.js?v=1';
+import {pose0,RX,RY,LEG} from './flock.js?v=2';
+import {member,PERS} from './cast.js?v=2';
 const {sin,cos,PI,max,min,abs,hypot,exp,atan2,random,sqrt}=Math,V3=T.Vector3;
 const clamp=(x,a,b)=>max(a,min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,wrap=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a},rr=(a,b)=>a+random()*(b-a);
 const G=13;
-export const LABEL={graze:'もぐもぐ',stand:'ぼーっ',stare:'じーっ',march:'どこかへ',tag:'ついていく',run:'わわわ',flee:'にげろ〜',gather:'しゅうごう！',eat:'ごはん！',sleep:'すやすや',tip:'ねたまま ごろん',loaf:'ちょこん',faint:'かたまった',flop:'おきられない',butt:'ずつき！',trip:'ずさーっ',wall:'かべに むかって あるく',forget:'なにするんだっけ',binky:'ぴょんぴょん',ride:'せなかが すき',come:'かまって',circle:'ぐるぐる',climb:'たかいところ',king:'いちばん たかい',sit:'おっさん ずわり',bleat:'めぇ〜',sneeze:'は…は…',held:'ぶらーん',count:'とびます',hang:'ひっかかった',happy:'うれしい',off:'あ',fall:'ぴゅー',type:'おしごと',mug:'すっぽり',contra:'ぎゃくへ いく',dizzy:'くらくら'};
-const BASE={graze:9,stand:5,march:2.2,loaf:1.6,sleep:.8,bleat:1.6,stare:1.2,binky:.35,circle:.12,forget:.7,wall:.35,trip:.35,flop:.11,sit:.35,ride:.28,climb:.8,come:.5,butt:.22,sneeze:.3,tip:.12,hopline:.0,faint:.0,type:0};
+export const LABEL={graze:'もぐもぐ',stand:'ぼーっ',stare:'じーっ',march:'どこかへ',tag:'ついていく',run:'わわわ',flee:'にげろ〜',gather:'しゅうごう！',eat:'ごはん！',sleep:'すやすや',tip:'ねたまま ごろん',loaf:'ちょこん',faint:'かたまった',flop:'おきられない',butt:'ずつき！',trip:'ずさーっ',wall:'かべに むかって あるく',forget:'なにするんだっけ',binky:'ぴょんぴょん',ride:'せなかが すき',come:'かまって',circle:'ぐるぐる',climb:'たかいところ',king:'いちばん たかい',sit:'おっさん ずわり',bleat:'めぇ〜',sneeze:'は…は…',held:'ぶらーん',count:'とびます',hang:'ひっかかった',happy:'うれしい',off:'あ',fall:'ぴゅー',type:'おしごと',mug:'すっぽり',contra:'ぎゃくへ いく',hurdle:'さくごえ',oshiri:'おしり ついせき',boke:'ぼけーっ',brave:'へいきへいき',plop:'すわりこみ',back:'うしろあるき',roll:'でんぐりがえし',dizzy:'くらくら'};
+const BASE={graze:9,stand:5,march:2.2,loaf:1.6,sleep:.8,bleat:1.6,stare:1.2,binky:.35,circle:.12,forget:.7,wall:.35,trip:.35,flop:.3,sit:.45,ride:.75,climb:1,come:.8,hurdle:.6,oshiri:.3,boke:.35,plop:.3,back:.15,roll:.2,butt:.22,sneeze:.3,tip:.12,hopline:.0,faint:.0,type:0};
 export class Sheep{
   constructor(h,i){this.h=h;this.id=i;this.m=member(i);this.look=this.m.L;this.name=this.m.name;this.pers=PERS[this.m.p];this.p=pose0();this.P=pose0();this.pos=new V3();this.v=new V3();this.pv=new V3();this.yaw=random()*7;this.r=.37*this.look.size*max(1,(this.look.wool==='shorn'?.8:this.look.woolS)*.98)*(.9+this.look.fat*.12);this.top=(LEG*this.look.leg+RY*1.7*this.look.woolS)*this.look.size;
-    Object.assign(this,{sq:0,sqv:0,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,t:random()*50,gait:random()*6,gallop:0,happy:0,earV:0,splay:0,splayT:0,g:false,on:null,rider:null,st:'stand',T:rr(.5,4),s:0,dv:0,hd:this.yaw,ny:0,nyT:1,nyv:0,blink:rr(1,4),reply:0,cool:0,bumpT:0,hop:0,up:null,sup:0,tx:0,tz:0,tgt:null,k:0,held:false,last:'',spd:this.pers.speed*(this.look.size<.75?1.12:1)});this.w=this.weights();
+    Object.assign(this,{bob:0,hdir:1,sq:0,sqv:0,jx:0,jy:0,jz:0,jvx:0,jvy:0,jvz:0,t:random()*50,gait:random()*6,gallop:0,happy:0,earV:0,splay:0,splayT:0,g:false,on:null,rider:null,st:'stand',T:rr(.5,4),s:0,dv:0,hd:this.yaw,ny:0,nyT:1,nyv:0,blink:rr(1,4),reply:0,cool:0,bumpT:0,hop:0,up:null,sup:0,tx:0,tz:0,tgt:null,k:0,held:false,last:'',spd:this.pers.speed*(this.look.size<.75?1.12:1)});this.w=this.weights();
   }
   weights(){const w={...BASE},L=this.pers.like;for(const k in L)w[k]=(w[k]||0)+L[k];return w}
-  get busy(){return this.held||this.on||['faint','flop','tip','trip','count','hang','fall','held','ride','off','sneeze','mug'].includes(this.st)}
+  get busy(){return this.held||this.on||['faint','flop','tip','trip','count','hang','fall','held','ride','off','sneeze','mug','roll','boke','hurdle'].includes(this.st)}
   set(st,T=3,o){if(this.st==='ride'&&st!=='ride')this.dismount();this.st=st;this.T=T;this.s=0;this.k=0;this.tgt=null;if(o)Object.assign(this,o);return this}
   hx=0;hy=0;hz=0;
   dismount(){if(this.on){if(this.on.rider===this)this.on.rider=null;this.on=null}}
@@ -26,19 +26,22 @@ export class Herd{
   remove(n=1){for(let k=0;k<n&&this.list.length>1;k++){const s=this.list.pop();if(s.rider)s.rider.set('stand',1);s.dismount();this.fx.puff(s.pos.x,s.pos.y+.4,s.pos.z,6);for(const o of this.list)if(o.tgt===s)o.set('stand',1)}}
   near(x,z,R){return this.list.filter(s=>hypot(s.pos.x-x,s.pos.z-z)<R)}
   // ---- できごと
-  scare(x,z,R=3,k=1,src){for(const s of this.near(x,z,R)){if(s===src||s.busy)continue;const n=s.pers.nerve*k;if(s.pers.like.faint&&random()<.75){s.set('faint',rr(2.6,5));s.emo('!');continue}if(random()<n*1.1){const a=atan2(s.pos.x-x,s.pos.z-z)+rr(-.5,.5);s.set('run',rr(.9,1.9),{hd:a});s.emo('!');if(random()<.4)s.jump(2.4)}else if(random()<.6){s.earV=1;s.ny=wrap(atan2(x-s.pos.x,z-s.pos.z)-s.yaw)}}}
-  whistle(x,z){for(const s of this.list){if(s.busy&&s.st!=='ride')continue;if(s.st==='sleep'&&random()<.4)continue;if(s.pers===PERS.contra&&random()<.6){s.set('contra',rr(2,4),{hd:atan2(s.pos.x-x,s.pos.z-z)});continue}const o=random()*7,d=sqrt(random())*(.4+sqrt(this.list.length)*.22);s.wait=random()*.6;s.set('gather',rr(5,7),{tx:x+cos(o)*d,tz:z+sin(o)*d})}}
+  scare(x,z,R=3,k=1,src){for(const s of this.near(x,z,R)){if(s===src||s.busy)continue;if(s.pers.brave){s.set('brave',rr(3,5),{tx:x,tz:z});s.emo('♪');continue}const n=s.pers.nerve*k;if(s.pers.like.faint&&random()<.75){s.set('faint',rr(2.6,5));s.emo('!');continue}if(random()<n*1.1){const a=atan2(s.pos.x-x,s.pos.z-z)+rr(-.5,.5);s.set('run',rr(.9,1.9),{hd:a});s.emo('!');if(random()<.4)s.jump(2.4)}else if(random()<.6){s.earV=1;s.ny=wrap(atan2(x-s.pos.x,z-s.pos.z)-s.yaw)}}}
+  whistle(x,z){for(const s of this.list){if(s.busy&&s.st!=='ride')continue;if(s.st==='sleep'&&random()<.4)continue;if(s.st==='plop'&&random()<.75){s.emo('…');continue}if(s.pers===PERS.contra&&random()<.6){s.set('contra',rr(2,4),{hd:atan2(s.pos.x-x,s.pos.z-z)});continue}const o=random()*7,d=sqrt(random())*(.4+sqrt(this.list.length)*.22);s.wait=random()*.6;s.set('gather',rr(5,7),{tx:x+cos(o)*d,tz:z+sin(o)*d})}}
   addFood(x,z){const W=this.W,q=W.inside(x,z,.2);if(this.food.length>=6)this.food[0].left=0;const f=this.fx.food(q[0],W.sup(q[0],q[1],9),q[1]);f.left=1;this.food.push(f);let n=0;const L=[...this.list].sort((a,b)=>hypot(a.pos.x-x,a.pos.z-z)-hypot(b.pos.x-x,b.pos.z-z));for(const s of L){if(s.busy||s.st==='sleep')continue;const d=hypot(s.pos.x-x,s.pos.z-z);if(random()<(s.pers===PERS.glut?1:clamp(1.15-d*.09-n*.018,.08,1))){s.wait=d*.05+random()*.5;s.set('eat',rr(8,13),{tgt:f});n++}}}
   hopLine(s){if(this.hopL&&this.hopL.t>3)return;const a=s.yaw;this.hopL={x:s.pos.x+sin(a)*.25,z:s.pos.z+cos(a)*.25,dx:sin(a),dz:cos(a),t:11,n:0}}
-  pick(s){if(s.id<0)return;const w=s.w,W=this.W;let S=0;const c=[];for(const k in w){let v=w[k];if(k===s.last&&k!=='graze')v*=.3;if(W.kind==='desk'&&k==='graze')v*=.45;if(k==='climb'&&!W.climbs.length)v=0;if(k==='type')v=W.kind==='desk'?(this.typers()<3?3.4:0):0;if(this.night&&(k==='sleep'||k==='loaf'))v*=3.2;if((k==='come'&&this.comers()>1))v=0;if(k==='hopline'||k==='faint'||k==='tag')v*=k==='tag'?.0:0;S+=v;c.push([k,v])}
+  pick(s){if(s.id<0)return;const w=s.w,W=this.W;let S=0;const c=[];for(const k in w){let v=w[k];if(k===s.last&&k!=='graze')v*=.3;if(W.kind==='desk'&&k==='graze')v*=.45;if(k==='climb'&&!W.climbs.length)v=0;if(k==='type')v=W.kind==='desk'?(this.typers()<3?3.4:0):0;if(this.night&&(k==='sleep'||k==='loaf'))v*=3.2;if(k==='come'&&this.comers()>2)v=0;if(k==='hurdle'&&(this.count||this.hurdlers()>4))v=0;if(k==='hopline'||k==='faint'||k==='tag')v*=k==='tag'?.0:0;S+=v;c.push([k,v])}
     let r=random()*S,k='graze';for(const[a,v]of c){r-=v;if(r<0){k=a;break}}s.last=k;
     const A=this;switch(k){
       case'march':{const q=W.random();s.set('march',rr(6,14),{tx:q[0],tz:q[1]});break}
       case'butt':{const o=this.near(s.pos.x,s.pos.z,4.2).filter(o=>o!==s&&!o.held&&!o.on);if(!o.length)return s.set('stare',2);s.set('butt',7);s.tgt=o[random()*o.length|0];break}
-      case'ride':{const o=this.near(s.pos.x,s.pos.z,3.5).filter(o=>o!==s&&!o.rider&&!o.on&&!o.busy&&o.look.size>s.look.size*.95);if(!o.length)return s.set('binky',2);s.set('ride',rr(8,16));s.tgt=o[random()*o.length|0];break}
+      case'ride':{const o=this.near(s.pos.x,s.pos.z,3.5).filter(o=>o!==s&&!o.rider&&!o.on&&!o.busy&&o.look.size>s.look.size*.8);if(!o.length)return s.set('binky',2);s.set('ride',rr(8,16));s.tgt=o[random()*o.length|0];break}
       case'climb':{const c=W.climbs[random()*W.climbs.length|0];s.set('climb',9);s.tgt=c;break}
       case'wall':{const o=W.solids.filter(o=>o.top>.5);if(!o.length)return s.set('forget',4);const b=o[random()*o.length|0];s.set('wall',9,{tx:b.x,tz:b.z});break}
       case'come':s.set('come',rr(6,9));break;
+      case'hurdle':{this.hurdle(s,0);let n=0;for(const o of this.near(s.pos.x,s.pos.z,3.5)){if(n>=3)break;if(o===s||o.busy||!['graze','stand','loaf','stare'].includes(o.st)||o.pers.follow<=0||random()>o.pers.follow*.7)continue;this.hurdle(o,++n*.8)}break}
+      case'oshiri':{const o=this.near(s.pos.x,s.pos.z,5).filter(o=>o!==s&&!o.held&&!o.on&&o.st!=='oshiri');if(!o.length)return s.set('stand',2);s.set('oshiri',rr(10,18));s.tgt=o[random()*o.length|0];s.emo('♥');break}
+      case'boke':s.set('boke',rr(8,16),{hd:s.yaw});break;case'plop':s.set('plop',rr(7,15));break;case'back':s.set('back',rr(3,5));break;case'roll':this.tumble(s);break;
       case'type':{const q=W.keys();s.set('type',rr(7,14),{tx:q[0],tz:q[1]});break}
       case'forget':{const a=random()*7;s.set('forget',6,{hd:a});break}
       case'circle':s.set('circle',rr(8,16),{dirn:random()<.5?-1:1});break;
@@ -46,6 +49,9 @@ export class Herd{
       case'tip':s.set('tip',rr(9,14));break;case'flop':s.set('flop',rr(9,15));break;case'trip':s.set('trip',1.9);s.v.x+=sin(s.yaw)*2.2;s.v.z+=cos(s.yaw)*2.2;break;
       case'binky':s.set('binky',rr(2,4));break;case'bleat':s.set('bleat',1.2);break;case'sneeze':s.set('sneeze',2.4);break;case'stare':s.set('stare',rr(3,6));break;
       case'graze':s.set('graze',rr(4,11));break;default:s.set('stand',rr(2,5))}}
+  hurdle(s,wait){const J=this.W.jump;s.set('hurdle',12,{ph:0,wait,hdir:(s.pos.x-J.x)*J.dx+(s.pos.z-J.z)*J.dz<0?1:-1})}
+  hurdlers(){let n=0;for(const s of this.list)if(s.st==='hurdle')n++;return n}
+  tumble(s){s.set('roll',1.5,{turns:random()<.35?2:1});s.emo('!')}
   comers(){let n=0;for(const s of this.list)if(s.st==='come')n++;return n}typers(){let n=0;for(const s of this.list)if(s.st==='type')n++;return n}
   // ---- かぞえる：さくを ひとりずつ とぶ
   startCount(){const J=this.W.jump;this.count={n:0,t:1.2,J,q:[]};for(const s of this.list){s.done=false;if(s.on)s.dismount();if(!s.held)s.set('count',9999,{ph:0,wait:random()*.8})}}
@@ -55,7 +61,7 @@ export class Herd{
     Object.assign(P,{fold:0,pitch:0,roll:0,lift:0,graze:0,neckP:0,neckR:0,reach:0,stiff:0,wig:0,open:0,eye:'open',lid:0,ear:0,tongue:0,puff:0});P.look=null;s.jawOn=0;s.splayT=0;s.rate=7;s.turn=5;let face=true;
     const goto=(x,z,sp,stop=.15)=>{const dx=x-s.pos.x,dz=z-s.pos.z,d=hypot(dx,dz);if(d>stop){s.hd=atan2(dx,dz);s.dv=sp*min(1,d/.5+.25)}return d};
     const end=()=>this.pick(s);const lookAt=(x,y,z)=>{const a=wrap(atan2(x-s.pos.x,z-s.pos.z)-s.yaw);s.ny=clamp(a,-1.1,1.1);s.nyT=.4;P.neckP=clamp(-atan2(y-s.hy,hypot(x-s.pos.x,z-s.pos.z))*.8,-.75,.4);return a};
-    if(s.wait>0&&['gather','eat','count'].includes(s.st)){s.wait-=dt;P.ear=.3;return}
+    if(s.wait>0&&['gather','eat','count','hurdle'].includes(s.st)){s.wait-=dt;P.ear=.3;return}
     switch(s.st){
       case'graze':{P.graze=1;P.pitch=.10;s.jawOn=1;if(sin(s.t*.55+s.id*2)>.72){s.dv=.22*s.spd;P.graze=.92}if(s.nyT<0){s.ny=rr(-.4,.4);s.nyT=rr(.7,2)}if(random()<dt*.10){s.hd+=rr(-1.2,1.2)}if(W.kind==='desk'&&s.s>1&&random()<dt*.25){s.emo('?');s.T=0}if(s.T<0)end();break}
       case'stand':P.neckP=-.05;s.jawOn=.7;if(s.T<0)end();break;
@@ -64,9 +70,9 @@ export class Herd{
       case'tag':{const o=s.tgt;if(!o||s.T<0||!N.list.includes(o)||o.held||o.on){s.set('stand',1);break}const bk=.42*o.look.size+.40*s.look.size,x=o.pos.x-sin(o.yaw)*bk,z=o.pos.z-cos(o.yaw)*bk,d=goto(x,z,min(2.6,.75+hypot(o.v.x,o.v.z)+(hypot(x-s.pos.x,z-s.pos.z)-.3)*.9),.22);if(d<.3){s.hd=o.yaw}if(o.dv<.05){s.k+=dt;if(s.k>2.2){s.emo('?');s.set('stand',rr(1,3))}}else s.k=0;P.neckP=.08;break}
       case'contra':case'run':{s.dv=(s.st==='run'?3.1:1.3)*s.spd;s.turn=9;P.ear=s.st==='run'?.5:0;P.eye=s.st==='run'?'wide':'open';P.neckP=-.15;const q=W.inside(s.pos.x+sin(s.hd)*.8,s.pos.z+cos(s.hd)*.8,.3);if(hypot(q[0]-s.pos.x-sin(s.hd)*.8,q[1]-s.pos.z-cos(s.hd)*.8)>.15&&!(s.wild))s.hd+=dt*7*(s.id&1?1:-1);if(s.T<0){s.wild=false;s.set('stand',rr(.6,2))}break}
       case'flee':{s.turn=9;const D=this.dog;if(!D){s.set('stand',1);break}const dx=s.pos.x-D.pos.x,dz=s.pos.z-D.pos.z,d=hypot(dx,dz)||.1,R=3.3;if(d>R+.8&&s.s>.5){s.set('stand',rr(.3,1.6));break}const k=clamp(1.25-d/R,0,1);let ax=dx/d*k*2.2+(s.ax||0)*.55+(s.cxn||0)*.35,az=dz/d*k*2.2+(s.az||0)*.55+(s.czn||0)*.35;const q=W.inside(s.pos.x+ax*.6,s.pos.z+az*.6,.45);ax+=(q[0]-s.pos.x-ax*.6)*5;az+=(q[1]-s.pos.z-az*.6)*5;s.hd=atan2(ax,az);s.dv=(1.1+2.9*k)*max(.75,s.spd);P.eye=d<1.4?'wide':'open';P.ear=.4;if(random()<dt*.25&&d<2)s.jump(2.6);break}
-      case'gather':{const d=goto(s.tx,s.tz,2.7*max(.8,s.spd),.3);s.turn=8;P.ear=.4;if(d<.7||s.T<0){s.st='gather2';s.T=rr(1.5,3.5);if(random()<.3)s.reply=rr(.1,.8)}break}
+      case'gather':{const d=goto(s.tx,s.tz,2.7*(s.pers.slow?s.spd:max(.8,s.spd)),.3);s.turn=8;P.ear=.4;if(d<.7||s.T<0){s.st='gather2';s.T=rr(1.5,3.5);if(random()<.3)s.reply=rr(.1,.8)}break}
       case'gather2':lookAt(this.cam.x,this.cam.y,this.cam.z);if(s.T<0)end();break;
-      case'eat':{const f=s.tgt;if(!f||f.left<=0||s.T<0){s.set('stand',rr(.6,2));if(random()<.35){s.happy=1.4;s.emo('♪')}break}const d=hypot(f.x-s.pos.x,f.z-s.pos.z);if(d>.62+s.look.size*.1){goto(f.x,f.z,2.5*max(.7,s.spd),.1);s.turn=8;P.ear=.35;if(s.s>4&&s.sl<.3)s.k+=dt;if(s.k>3){if(random()<.5&&s.look.size<1.1){s.k=0;s.jump(3.4);s.v.x+=sin(s.hd)*1.5;s.v.z+=cos(s.hd)*1.5}else{s.k=0;s.T-=2}}}else{s.hd=atan2(f.x-s.pos.x,f.z-s.pos.z);P.graze=.95;P.pitch=.1;s.jawOn=1.8;f.left-=dt*.035;s.happy=max(s.happy,.1);if(random()<dt*1.4)N.snd.munch(s)}break}
+      case'eat':{const f=s.tgt;if(!f||f.left<=0||s.T<0){s.set('stand',rr(.6,2));if(random()<.35){s.happy=1.4;s.emo('♪')}break}const d=hypot(f.x-s.pos.x,f.z-s.pos.z);if(d>.62+s.look.size*.1){goto(f.x,f.z,2.5*(s.pers.slow?s.spd:max(.7,s.spd)),.1);s.turn=8;P.ear=.35;if(s.s>4&&s.sl<.3)s.k+=dt;if(s.k>3){if(random()<.5&&s.look.size<1.1){s.k=0;s.jump(3.4);s.v.x+=sin(s.hd)*1.5;s.v.z+=cos(s.hd)*1.5}else{s.k=0;s.T-=2}}}else{s.hd=atan2(f.x-s.pos.x,f.z-s.pos.z);P.graze=.95;P.pitch=.1;s.jawOn=1.8;f.left-=dt*.035;s.happy=max(s.happy,.1);if(random()<dt*1.4)N.snd.munch(s)}break}
       case'sleep':P.fold=1;P.neckP=.30;P.reach=-.35;P.eye=s.s>.8?'sleep':'open';P.lid=.6;P.neckR=.16*(s.id&1?1:-1);s.sleepy=1;if(random()<dt*.4)s.emo('z');if(s.s<.1&&random()<.5)N.snd.yawn(s.m.vo,s);if(s.T<0){s.set('stand',2);s.emo('?')}break;
       case'loaf':P.fold=1;s.jawOn=.8;P.lid=.25;if(s.T<0)end();break;
       case'tip':{P.eye='sleep';if(s.s<3.4){P.neckP=.25+sin(s.s*2.2)*.12*s.s*.4;P.roll=sin(s.s*2.1)*.07*s.s;if(s.s>1&&random()<dt)s.emo('z')}else{s.rate=9;P.roll=PI/2*(s.id&1?1:-1);P.stiff=.7;P.lift=-.10*s.look.woolS;if(s.k<1){s.k=1;s.sqv-=2.5;N.snd.thud(.5,s)}if(random()<dt*.5)s.emo('z')}if(s.T<0){s.jump(2.4);s.emo('!');s.set('stand',2)}break}
@@ -90,15 +96,24 @@ export class Herd{
       case'fall':P.wig=1;P.eye='wide';P.open=.6;P.ear=1;s.spinY=(s.spinY||rr(-3,3));s.yaw+=s.spinY*dt;s.hd=s.yaw;if(s.g){s.spinY=0;const r=random();if(r<.16)s.set('flop',rr(4,8));else if(r<.30)s.set('dizzy',1.8);else s.set('stand',rr(.4,1.8))}break;
       case'off':s.dv=1;s.hd=s.oh;P.eye='open';if(s.T<0)s.set('stand',1);break;
       case'happy':P.eye='happy';s.happy=1;P.neckP=-.15;P.neckR=sin(s.s*9)*.16;if(s.T<0)end();break;
-      case'hang':P.wig=1;P.eye=s.s%2<1?'wide':'open';P.lift=-.16;s.splayT=.0;if(s.k<1){s.k=1;s.say(.8);s.emo('…')}if(s.T<0){const J=W.jump;s.v.set(J.dx*1.5,2.4,J.dz*1.5);s.g=false;s.noFence=.8;s.set(N.count?'count':'trip',N.count?9999:1.5,{ph:3})}break;
+      case'hang':P.wig=1;P.eye=s.s%2<1?'wide':'open';P.lift=-.16;s.splayT=.0;if(s.k<1){s.k=1;s.say(.8);s.emo('…')}if(s.T<0){const J=W.jump;const hk=N.count?1:s.hdir;s.v.set(J.dx*1.5*hk,2.4,J.dz*1.5*hk);s.g=false;s.noFence=.8;s.set(N.count?'count':'trip',N.count?9999:1.5,{ph:3})}break;
       case'count':{const C=N.count;if(!C){s.set('stand',1);break}const J=C.J,L=(a,b)=>[J.x+J.dx*a+J.dz*b,J.z+J.dz*a-J.dx*b];
         if(s.ph===0){const i=C.q.indexOf(s);if(i<0)C.q.push(s);const k=C.q.indexOf(s),q=W.inside(...L(-2.6-(k/3|0)*.8,(k%3)*.8-.2),.3);const d=goto(q[0],q[1],1.9*max(.8,s.spd),.25);if(d<.3){s.hd=atan2(J.dx,J.dz);s.dv=0;if(k>2&&sin(s.t+s.id)>.6)P.graze=1}}
         else if(s.ph===1){const q=L(-1.45,0),d=goto(q[0],q[1],2.6,.12);s.turn=10;if(d<.35||s.s>3){s.ph=2;s.s=0;s.oops=random()<(s.pers===PERS.clumsy?.4:s.pers===PERS.hop?0:.10)}}
         else if(s.ph===2){const q=L(3,0);s.hd=atan2(J.dx,J.dz);s.dv=3.0;s.turn=14;P.neckP=-.1;const a=(s.pos.x-J.x)*J.dx+(s.pos.z-J.z)*J.dz;if(a>-.92&&s.g&&s.k<1){s.k=1;s.jump(s.oops?3.35:4.75);s.v.x=J.dx*2.9;s.v.z=J.dz*2.9;s.noFence=s.oops?0:1.1;N.snd.hop(C.n,s);P.eye='happy'}if(a>.35||(s.s>2.6)){if(!s.done){s.done=true;C.n++;N.onCount&&N.onCount(C.n,s)}s.ph=3;s.s=0}if(!s.g)P.eye='happy'}
         else{const b=(s.id%4)*.45,q=W.inside(...(s.s<2.2?L(3.3,b+.3):L(-.3,2.5+b)),.35),d=goto(q[0],q[1],1.35,.4);if(s.s>5||(s.s>2.2&&d<.6)){s.ph=0;s.done=false}}break}
+      case'hurdle':{const J=W.jump,dx=J.dx*s.hdir,dz=J.dz*s.hdir;if(s.ph===0){const q=[J.x-dx*1.45,J.z-dz*1.45],d=goto(q[0],q[1],2.2*s.spd,.12);if(d<.35){s.ph=1;s.s=0;s.k=0;s.oops=!s.pers.brave&&random()<(s.pers===PERS.clumsy?.55:.2)}else if(s.T<0)s.set('stand',1)}
+        else{s.hd=atan2(dx,dz);s.dv=3.0;s.turn=14;P.neckP=-.1;const a=(s.pos.x-J.x)*dx+(s.pos.z-J.z)*dz;if(a>-.92&&s.g&&s.k<1){s.k=1;s.jump(s.oops?3.35:4.75);s.v.x=dx*2.9;s.v.z=dz*2.9;s.noFence=s.oops?0:1.1;N.snd.boing(s.m.vo,s)}if(!s.g)P.eye='happy';if(s.g&&(a>.8||s.s>2.4)){s.emo('♪');s.set('happy',1.4)}}break}
+      case'oshiri':{const o=s.tgt;if(!o||s.T<0||!N.list.includes(o)||o.held||o.on){s.set('stand',1);break}const bk=.38*o.look.size*o.look.woolS+.34*s.look.size,x=o.pos.x-sin(o.yaw)*bk,z=o.pos.z-cos(o.yaw)*bk,d=goto(x,z,min(2.4,.6+hypot(o.v.x,o.v.z)+hypot(x-s.pos.x,z-s.pos.z)),.12);s.turn=8;P.neckP=.3;P.reach=.6;if(d<.35){s.hd=atan2(o.pos.x-s.pos.x,o.pos.z-s.pos.z);s.k+=dt;s.jawOn=1.4;if(s.k>1.3){s.k=0;s.emo('♥');if(!o.busy&&random()<.75){o.emo('!');const q=W.random();o.set('march',rr(4,8),{tx:q[0],tz:q[1]})}}}break}
+      case'boke':P.neckP=-.18;P.neckR=.3*(s.id&1?1:-1)+sin(s.t*.5)*.08;P.tongue=1;P.lid=.3;P.look=[.1,.8];s.ny=.25*sin(s.t*.3+s.id);s.nyT=1;s.rate=3;if(s.s>4&&s.k<1){s.k=1;s.emo('…')}if(s.T<0){s.emo('?');end()}break;
+      case'brave':{const D=N.dog,x=D?D.pos.x:s.tx,z=D?D.pos.z:s.tz,d=goto(x,z,1.5*s.spd,.85);s.turn=7;P.neckP=d<1.3?.3:-.1;if(d<1.3){s.hd=atan2(x-s.pos.x,z-s.pos.z);s.k-=dt;if(s.k<=0){s.k=rr(1.2,2.4);s.emo('♪');N.snd.snort(s);s.jump(2.3)}}if(s.T<0)end();break}
+      case'plop':P.fold=1;P.lid=.45;s.jawOn=.6;if(s.s<.3&&s.k<1){s.k=1;s.sqv-=2;s.emo('…')}if(s.shake>0){s.shake-=dt;s.ny=sin(s.t*14)*.7;s.nyT=.3}if(s.T<0)end();break;
+      case'back':s.dv=-.75;P.neckP=-.1;P.eye=s.s%2.4>1.6?'happy':'open';if(s.T<0)end();break;
+      case'roll':{const D=1.15,u=min(1,s.s/D),a=u*2*PI*s.turns;if(u<1){P.pitch=a;s.p.pitch=a;P.lift=abs(sin(a))*.14;s.dv=1.5*s.turns;P.eye='tight';if(random()<dt*16)N.fx.puff(s.pos.x,s.pos.y+.08,s.pos.z,1)}else{if(s.k<1){s.k=1;s.p.pitch=0;s.sqv-=2.5;N.snd.thud(.6,s)}if(s.T<0){const r=random();if(r<.5)s.set('flop',rr(5,9));else if(r<.75)s.set('dizzy',2);else{s.set('stand',2);s.emo('?')}}}break}
       case'mug':P.fold=.6;P.pitch=-.95;P.neckP=.42;P.lid=.15;P.eye=s.s%7>4?'happy':'open';if(s.nyT<0){s.ny=rr(-.6,.6);s.nyT=rr(1,3)}if(s.T<0){s.pin=null;W.mug.who=null;s.v.set(rr(-1.6,-.6),5.2,2.4);s.g=false;s.hd=s.yaw=rr(-.6,.3);s.set('stand',1.5);s.emo('♪');N.snd.boing(s.m.vo,s)}break;
       case'held':P.wig=.55;P.pitch=-.30;P.neckP=.1;P.ear=.4;P.eye=s.s<.5?'wide':'open';break;
     }
+    if(s.g&&!s.on){if(s.pers.like.plop>5&&['march','tag','gather','eat'].includes(s.st)&&s.s>1&&random()<dt*.12)s.set('plop',rr(6,11));else if(s.st==='run'&&random()<dt*.09)N.tumble(s)}
     // もちぬしを はなれた ひとこと
     if(s.reply>0&&(s.reply-=dt)<=0&&!s.busy&&!['sleep','bleat','butt','count'].includes(s.st)){s.keep=[s.st,s.T];s.set('bleat',1.15)}
     // つられる
@@ -106,7 +121,7 @@ export class Herd{
       if(o.st==='sleep'&&random()<dt*.012*(N.night?4:1))s.set('sleep',rr(8,18))}
   }
   help(s){s.emo('♪');s.v.y=3.2;s.g=false;s.happy=2;s.sqv+=2;s.set('happy',2.2);this.snd.boing(s.m.vo,s)}
-  poke(s){this.snd.poff(s);s.sqv-=2.4;if(s.st==='flop')return this.help(s);if(s.st==='faint'||s.st==='tip'){s.T=0;return}if(s.st==='sleep'){s.set('stand',2.5);s.emo('?');return}if(s.held||s.on){s.reply=.01;s.say();return}if(s.pers.like.faint&&random()<.5){s.emo('!');s.set('faint',3);return}if(s.st==='count')return s.say();s.set('bleat',1.15);s.jump(2.1)}
+  poke(s){this.snd.poff(s);s.sqv-=2.4;if(s.st==='flop')return this.help(s);if(s.st==='faint'||s.st==='tip'){s.T=0;return}if(s.st==='sleep'||s.st==='boke'){s.set('stand',2.5);s.emo('?');return}if(s.st==='plop'){s.shake=1.2;s.say(.7);return}if(s.held||s.on){s.reply=.01;s.say();return}if(s.pers.like.faint&&random()<.5){s.emo('!');s.set('faint',3);return}if(s.st==='count')return s.say();s.set('bleat',1.15);s.jump(2.1)}
   update(dt){
     this.t+=dt;const L=this.list,W=this.W;if(this.hopL&&(this.hopL.t-=dt)<0)this.hopL=null;
     // かぞえる：つぎの子を おくりだす
@@ -121,7 +136,7 @@ export class Herd{
       if(s.noFence>0)s.noFence-=dt;if(s.noPair>0)s.noPair-=dt;if(s.noSol>0)s.noSol-=dt;s.wallT=max(0,(s.wallT||0)-dt);
       // ものに あたる
       for(const o of W.solids){if(o.fence&&s.noFence>0||s.noSol>0&&!s.g&&o.top<2)continue;const top=o.top+(o.y0||0);if(s.pos.y>=top-.13||s.pos.y+s.top<(o.bot||-9))continue;const ex=s.pos.x-o.x,ez=s.pos.z-o.z,R=s.r*.92;if(abs(ex)>o.br+R||abs(ez)>o.br+R)continue;let nx,nz,pen;if(o.r){const d=hypot(ex,ez)||.01;pen=o.r+R-d;nx=ex/d;nz=ez/d}else{const c=o.c,q=o.s,lx=ex*c-ez*q,lz=ex*q+ez*c,cx=clamp(lx,-o.hw,o.hw),cz=clamp(lz,-o.hd,o.hd);let ux=lx-cx,uz=lz-cz,d=hypot(ux,uz);if(d<1e-4){const a=o.hw-abs(lx),b=o.hd-abs(lz);if(a<b){ux=Math.sign(lx)||1;uz=0;pen=a+R}else{ux=0;uz=Math.sign(lz)||1;pen=b+R}}else{pen=R-d;ux/=d;uz/=d}nx=ux*c+uz*q;nz=-ux*q+uz*c}
-        if(pen>0){const vn=s.v.x*nx+s.v.z*nz;s.pos.x+=nx*pen;s.pos.z+=nz*pen;if(vn<0){s.v.x-=nx*vn*(vn<-2?1.5:1);s.v.z-=nz*vn*(vn<-2?1.5:1);s.wallT=.25;s.wn=[nx,nz];if(vn<-2&&s.bumpT<=0){s.bumpT=1;this.fx.star(s.hx,s.hy+.1,s.hz);this.snd.bonk(s);s.sqv-=2;if(!s.busy||s.st==='trip')s.set('dizzy',2)}else if(vn<-.5&&!['wall','butt','count'].includes(s.st)&&s.g){s.hd=atan2(nx+nz*(s.id&1?1.6:-1.6),nz-nx*(s.id&1?1.6:-1.6));s.yaw+=wrap(s.hd-s.yaw)*.1;if(s.st==='march'||s.st==='tag')s.T-=.4}}}}
+        if(pen>0){const vn=s.v.x*nx+s.v.z*nz;s.pos.x+=nx*pen;s.pos.z+=nz*pen;if(vn<0){s.v.x-=nx*vn*(vn<-2?1.5:1);s.v.z-=nz*vn*(vn<-2?1.5:1);s.wallT=.25;s.wn=[nx,nz];if(vn<-2&&s.bumpT<=0){s.bumpT=1;this.fx.star(s.hx,s.hy+.1,s.hz);this.snd.bonk(s);s.sqv-=2;if(!s.busy||s.st==='trip')s.set('dizzy',2)}else if(vn<-.5&&!['wall','butt','count','hurdle','roll'].includes(s.st)&&s.g){s.hd=atan2(nx+nz*(s.id&1?1.6:-1.6),nz-nx*(s.id&1?1.6:-1.6));s.yaw+=wrap(s.hd-s.yaw)*.1;if(s.st==='march'||s.st==='tag')s.T-=.4}}}}
       // 場所の はし
       if(W.kind==='desk'){const m=.42;if(s.g&&!s.wild&&s.st!=='off'){const q=W.inside(s.pos.x,s.pos.z,m);const ox=q[0]-s.pos.x,oz=q[1]-s.pos.z,od=hypot(ox,oz);if(od>.001){if(s.st==='flee'||s.st==='run'||this.list.length>90){s.v.x+=ox*dt*20;s.v.z+=oz*dt*20}else{s.pos.x+=ox*min(1,dt*6);s.pos.z+=oz*min(1,dt*6);if(!['trip','flop','faint','tip'].includes(s.st))s.hd=atan2(ox,oz)}}}}
       else{const q=W.inside(s.pos.x,s.pos.z,0),ox=q[0]-s.pos.x,oz=q[1]-s.pos.z;if(abs(ox)+abs(oz)>.001){s.pos.x+=ox*min(1,dt*8);s.pos.z+=oz*min(1,dt*8);s.hd=atan2(ox,oz)}}
@@ -145,7 +160,7 @@ export class Herd{
         // せなかに のる
         if(hi.leap===lo&&hi.v.y<0&&H>lo.top*.55){this.mount(hi,lo,hi.T);continue}
         const d=hypot(d2,dy)||.01;if(H>lo.top*.5&&hi.v.y<.5){const pen=lo.top*.92*(1-.35*(d2/R)**2)-H;if(pen>0){const im=hi.v.y-lo.v.y;hi.pos.y+=pen*min(1,dt*22);if(im<-1.2){hi.v.y=-im*.34;lo.sqv-=min(4,-im*.7);hi.sqv-=min(3,-im*.5);this.snd.poff(lo,-im*.08)}else hi.v.y=max(hi.v.y,.0);hi.g=true;const s=(d2<.05?1:1/d2)*dt*3.2,ox=(hi===b?dx:-dx)||rr(-.1,.1),oz=(hi===b?dz:-dz)||rr(-.1,.1);hi.v.x+=ox*s;hi.v.z+=oz*s;if(hi.st==='fall'&&hi.s>.6&&hi.v.y<1)hi.set('stand',rr(.5,1.5))}continue}
-        const pen=R*.94-d2;if(pen<=0)continue;const nx=d2>1e-3?dx/d2:sin(a.id),nz=d2>1e-3?dz/d2:cos(a.id),ma=a.look.size**2*(a.st==='flop'||a.st==='sleep'||a.p.fold>.5?2.5:1),mb=b.look.size**2*(b.p.fold>.5?2.5:1),wa=mb/(ma+mb),k=min(1,dt*11)*pen;a.pos.x-=nx*k*wa;a.pos.z-=nz*k*wa;b.pos.x+=nx*k*(1-wa);b.pos.z+=nz*k*(1-wa);
+        const pen=R*.94-d2;if(pen<=0)continue;const nx=d2>1e-3?dx/d2:sin(a.id),nz=d2>1e-3?dz/d2:cos(a.id),ma=a.look.size**2*(a.st==='flop'||a.st==='sleep'||a.p.fold>.5?2.5:1)*(a.st==='plop'?3:1),mb=b.look.size**2*(b.p.fold>.5?2.5:1)*(b.st==='plop'?3:1),wa=mb/(ma+mb),k=min(1,dt*11)*pen;a.pos.x-=nx*k*wa;a.pos.z-=nz*k*wa;b.pos.x+=nx*k*(1-wa);b.pos.z+=nz*k*(1-wa);
         const vr=(b.v.x-a.v.x)*nx+(b.v.z-a.v.z)*nz;if(vr<-.25){const J=-vr*(vr<-1.5?1.35:.6);a.v.x-=nx*J*wa;a.v.z-=nz*J*wa;b.v.x+=nx*J*(1-wa);b.v.z+=nz*J*(1-wa);const sq=min(.5,-vr*.09);a.jvx-=nx*sq*5;a.jvz-=nz*sq*5;b.jvx+=nx*sq*5;b.jvz+=nz*sq*5;
           if(vr<-1.35&&a.bumpT<=0&&b.bumpT<=0){a.bumpT=b.bumpT=.8;this.snd.poff(a,-vr*.12);a.sqv-=1.2;b.sqv-=1.2;this.bump(a,b,-vr)}}}}
     for(const s of L){if(s.leap&&(s.g||s.on))s.leap=null}}
@@ -160,7 +175,7 @@ export class Herd{
     for(const q of['fold','roll','graze','neckP','neckR','reach','stiff','wig','lid','ear','tongue','lift'])p[q]+=(P[q]-p[q])*k;p.pitch+=((P.pitch+(s.g||s.on?0:clamp(-s.v.y*.13,-.5,.5))*(s.st==='fall'?.3:1))-p.pitch)*(1-exp(-dt*(s.rate+3)));if(P.roll===0&&abs(p.roll)<.004)p.roll=0;
     p.open+=(P.open-p.open)*(1-exp(-dt*22));p.puff+=(P.puff-p.puff)*(1-exp(-dt*9));p.eye=P.eye;s.splay+=(s.splayT-s.splay)*(1-exp(-dt*12));
     const run=clamp(s.sl/2.6,0,1);const lg=s.g&&!s.on?clamp(s.sl*1.5,0,1)*(.62+.45*run):s.on?0:.75;p.legs+=((P.legsX||lg)-p.legs)*(1-exp(-dt*12));P.legsX=0;s.gallop=run>.75?1:0;s.gait+=dt*(s.g?s.sl*(8.2-2.6*run)/s.look.size:5);
-    if(s.g&&s.sl>.25&&!s.on&&s.st!=='trip'){p.lift+=(abs(sin(s.gait))*.045*(1+run)*s.look.size-p.lift*0)*.5;p.neckP+=sin(s.gait*2)*.012}
+    const walk=s.g&&s.sl>.25&&!s.on&&s.st!=='trip'&&s.st!=='roll';s.bob+=((walk?abs(sin(s.gait))*.04*(1+run*.5):0)-s.bob)*(1-exp(-dt*25));if(walk)p.neckP+=sin(s.gait*2)*.012
     // くび
     if(s.nyT<0&&!['graze'].includes(s.st)){s.ny=random()<.4?0:rr(-.7,.7);s.nyT=rr(1.2,4)}if(p.fold>.5&&P.eye==='sleep')s.ny=0;p.neckY+=(s.ny*(s.sl>1.4?.3:1)-p.neckY)*(1-exp(-dt*4.5));
     p.jaw=s.jawOn?sin(s.t*7.5)*s.jawOn:p.jaw*.9;if(P.look){p.look=P.look}else p.look=[sin(s.t*.6+s.id)*.5,0];

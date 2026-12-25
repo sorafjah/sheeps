@@ -1,6 +1,6 @@
 // きもちの マーク、ほし、毛、ほこり、くさ
 import * as T from 'three';
-import {felt} from './flock.js?v=1';import {paint,ball} from './geo.js?v=1';
+import {felt} from './flock.js?v=2';import {paint,ball} from './geo.js?v=2';
 const {sin,cos,PI,random,max,min}=Math,rr=(a,b)=>a+random()*(b-a);
 const K=['!','?','♪','♥','★','z','…','💧'];
 export class Fx{

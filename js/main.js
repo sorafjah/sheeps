@@ -1,12 +1,12 @@
 // ただただひつじ：進行、さわる操作、カメラ、設定
 import * as T from 'three';
-import {Flock,U} from './flock.js?v=1';
-import {Herd,LABEL} from './herd.js?v=1';
-import {CAST} from './cast.js?v=1';
-import {Meadow,Desk} from './world.js?v=1';
-import {Fx} from './fx.js?v=1';
-import {Dog} from './dog.js?v=1';
-import {Sound} from './audio.js?v=1';
+import {Flock,U} from './flock.js?v=2';
+import {Herd,LABEL} from './herd.js?v=2';
+import {CAST} from './cast.js?v=2';
+import {Meadow,Desk} from './world.js?v=2';
+import {Fx} from './fx.js?v=2';
+import {Dog} from './dog.js?v=2';
+import {Sound} from './audio.js?v=2';
 const {sin,cos,PI,max,min,abs,random,hypot,exp,atan2}=Math,V3=T.Vector3,$=s=>document.querySelector(s),clamp=(x,a,b)=>max(a,min(b,x)),lerp=(a,b,k)=>a+(b-a)*k;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('sheeps.'+k))??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('sheeps.'+k,JSON.stringify(v))}catch{}};
 const MAX=200,qs=new URLSearchParams(location.search),S={place:load('place','meadow'),sky:load('sky','day'),num:load('num',24),snd:load('snd',true),mus:load('mus',true)};
@@ -30,7 +30,7 @@ const ctl={target:new V3(),yaw:0,pitch:.3,dist:9,T:new V3(),Y:0,P:.3,D:9,vy:0,vp
 const tall=()=>innerWidth<innerHeight,fit=d=>{const a=innerWidth/innerHeight;return a<1?d*(S.place==='desk'?1.42:1.22):a<1.4?d*1.06:d};
 function view(v){ctl.v=v;ctl.T.set(...v.target);ctl.Y=v.yaw;ctl.P=v.pitch+(tall()?.06:0);ctl.D=fit(v.dist);ctl.target.copy(ctl.T);ctl.yaw=ctl.Y;ctl.pitch=ctl.P;ctl.dist=ctl.D;ctl.vy=ctl.vp=0;follow=null}
 function home(){const v=ctl.v;follow=null;ctl.T.set(...v.target);ctl.D=fit(v.dist);ctl.P=v.pitch+(tall()?.06:0)}
-const FUN={binky:3,ride:4,butt:4,flop:3.5,faint:4,king:3,trip:3,mug:4,type:3.5,tag:2,sneeze:3,eat:2,sit:3,circle:2.5,tip:3,sleep:1.5,hang:4,come:2.5};
+const FUN={binky:3,ride:4,butt:4,flop:3.5,faint:4,king:3,trip:3,mug:4,type:3.5,tag:2,sneeze:3,eat:2,sit:3,circle:2.5,roll:5,hurdle:3.5,oshiri:3.5,brave:3,boke:1.5,plop:1.5,back:3,tip:3,sleep:1.5,hang:4,come:2.5};
 function camera(dt){const v=ctl.v,k=1-exp(-dt*(auto?1.5:9));
   if(auto){ctl.shot-=dt;if(ctl.shot<0||(follow&&!herd.list.includes(follow))){const wide=random()<.28;ctl.shot=wide?6:6+random()*4;if(wide){follow=null;ctl.T.set(...v.target);ctl.D=fit(v.dist)*.85;ctl.P=v.pitch+random()*.12;ctl.Y=v.yaw+(random()-.5)*1.1}else{let b=null,m=-1;for(const s of herd.list){const q=(FUN[s.st]||.6)*(.4+random())*(s===follow?.3:1);if(q>m){m=q;b=s}}follow=b;ctl.D=(3.0+random()*1.6)*(tall()?1.2:1)*lerp(.8,1,b.look.size);ctl.P=.14+random()*.22;ctl.Y=b.yaw+(random()-.5)*1.5}ctl.drift=(random()-.5)*.12}ctl.Y+=ctl.drift*dt}
   else if(!ptr.size){ctl.Y+=ctl.vy*dt;ctl.P+=ctl.vp*dt;const f=exp(-dt*4.5);ctl.vy*=f;ctl.vp*=f}
@@ -96,8 +96,8 @@ const sheet=$('#sheet');let first=true;
 function open(p){sheet.hidden=false;$('#how').hidden=p!==0;$('#pick').hidden=p!==1;$('#crew').hidden=p!==2;if(p===2)album();sheet.scrollTop=0;document.body.classList.add('sheet')}
 function close(){sheet.hidden=true;document.body.classList.remove('sheet');save('seen',1);first=false;snd.start();sync()}
 $('#toPick').onclick=()=>{snd.start();if(first)open(1);else close()};$('#go').onclick=()=>{close();snd.baa(1.1)};$('#bHow').onclick=()=>open(0);$('#bSet').onclick=()=>open(1);$('#bCrew').onclick=()=>open(2);$('#x').onclick=close;sheet.addEventListener('click',e=>{if(e.target===sheet&&!first)close()});
-function album(){const L=$('#cards');if(L.children.length)return;CAST.forEach((c,i)=>{const b=document.createElement('button'),m=new Image(300,260),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small'),d=document.createElement('div');m.src='img/c-'+c.key+'.jpg?v=1';m.alt='';n.textContent=c.name;k.textContent=KIND[c.p];a.textContent=c.about;d.append(n,k,a);b.append(m,d);b.onclick=()=>{let s=herd.list.find(s=>s.id===i);if(!s){setNum(max(herd.list.length,i+1));s=herd.list.find(s=>s.id===i)}close();if(!s)return;name(s);close1(s);ctl.Y=s.yaw+.25;ctl.turnTo=1;s.reply=.4};L.append(b)})}
-import {PERS} from './cast.js?v=1';const KIND=Object.fromEntries(Object.entries(PERS).map(([k,v])=>[k,v.kind]));
+function album(){const L=$('#cards');if(L.children.length)return;CAST.forEach((c,i)=>{const b=document.createElement('button'),m=new Image(300,260),n=document.createElement('b'),k=document.createElement('span'),a=document.createElement('small'),d=document.createElement('div');m.src='img/c-'+c.key+'.jpg?v=2';m.alt='';n.textContent=c.name;k.textContent=KIND[c.p];a.textContent=c.about;d.append(n,k,a);b.append(m,d);b.onclick=()=>{let s=herd.list.find(s=>s.id===i);if(!s){setNum(max(herd.list.length,i+1));s=herd.list.find(s=>s.id===i)}close();if(!s)return;name(s);close1(s);ctl.Y=s.yaw+.25;ctl.turnTo=1;s.reply=.4};L.append(b)})}
+import {PERS} from './cast.js?v=2';const KIND=Object.fromEntries(Object.entries(PERS).map(([k,v])=>[k,v.kind]));
 function sync(){for(const b of document.querySelectorAll('[data-set]'))b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.val);badge();$('#mus').setAttribute('aria-pressed',S.mus);$('#bSnd').setAttribute('aria-pressed',S.snd);$('#bSnd').setAttribute('aria-label',S.snd?'音をけす':'音をだす');$('#toPick').textContent=first?'つぎへ':'とじる';$('#go').textContent=first?'めでる':'とじる';$('#x').hidden=first}
 for(const b of document.querySelectorAll('[data-set]'))b.onclick=()=>{const k=b.dataset.set,v=b.dataset.val;if(S[k]===v)return;S[k]=v;save(k,v);sync();snd.ui();if(k==='sky'){W.setSky(v);snd.sky=v;herd.night=v==='night';if(W.bg)scene.background.set(W.bg)}else build()};
 $('#range').oninput=e=>{if(G.ready)setNum(+e.target.value)};$('#less').onclick=()=>G.ready&&setNum(herd.list.length-1);$('#more').onclick=()=>G.ready&&setNum(herd.list.length+1);$('#mus').onclick=()=>{S.mus=!S.mus;save('mus',S.mus);snd.start();snd.setMusic(S.mus);sync()};
@@ -106,7 +106,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!first&&!sheet.hidden)close(
 function step(dt){if(!W)return;U.uT.value+=dt;if(act&&act.mode==='on'&&performance.now()-act.t>320)grab();
   if(pour>0&&(pour-=dt)<=0){pour=max(.045,.12-pourN*.002);drop1()}
   if(herd.count)for(const s of herd.list)if(!s.held&&!s.on&&!['count','hang','fall','flop','trip','dizzy','happy','faint'].includes(s.st)&&s.g)s.set('count',9999,{ph:0,wait:random()*.4});
-  if(dogOn){dog.update(dt,W,snd,fx);for(const s of herd.list)if(!s.busy&&s.st!=='flee'&&s.st!=='mug'){const d=hypot(s.pos.x-dog.pos.x,s.pos.z-dog.pos.z);if(d<(dog.sp>1?3.1:1.7)*(.7+s.pers.nerve*.35)){s.set('flee',9);if(d<2&&random()<.4)s.emo('!');if(s.pers.like.faint&&random()<.25)s.set('faint',3)}}}
+  if(dogOn){dog.update(dt,W,snd,fx);for(const s of herd.list)if(!s.busy&&s.st!=='flee'&&s.st!=='mug'&&s.st!=='brave'&&s.st!=='plop'){const d=hypot(s.pos.x-dog.pos.x,s.pos.z-dog.pos.z);if(s.pers.brave){if(d<3.2)s.set('brave',5)}else if(d<(dog.sp>1?3.1:1.7)*(.7+s.pers.nerve*.35)){s.set('flee',9);if(d<2&&random()<.4)s.emo('!');if(s.pers.like.faint&&random()<.25)s.set('faint',3)}}}
   herd.update(dt);if(held)hold(dt);fx.update(dt);herd.food=herd.food.filter(f=>!f.dead);W.update(dt,herd);if(W.steam&&(W.sT=(W.sT||0)-dt)<0){W.sT=.4;fx.steam(W.steam)}
   camera(dt);W.track(ctl.target);snd.update(dt);
   const tw=U.uTouch.value;touchW*=(act&&act.mode==='pet'&&performance.now()-(act.hit||0)<120)?1:exp(-dt*11);tw.w=touchW<.02?0:touchW;

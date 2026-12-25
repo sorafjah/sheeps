@@ -1,10 +1,10 @@
 <!DOCTYPE html><meta charset=utf-8><script type="importmap">{"imports":{"three":"../lib/three.module.min.js"}}</script><canvas id=c></canvas>
 <script type=module>
-import * as T from 'three';import{Flock,pose0,U}from'../js/flock.js?v=1';import{CAST,member}from'../js/cast.js?v=1';
+import * as T from 'three';import{Flock,pose0,U}from'../js/flock.js?v=2';import{CAST,member}from'../js/cast.js?v=2';
 const R=new T.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=.95;
 const S=new T.Scene();S.background=new T.Color('#bfe0ea');const sun=new T.DirectionalLight('#fff0d8',2.6);sun.position.set(4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-7,right:7,top:7,bottom:-7});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;S.add(sun,new T.HemisphereLight('#dfeaff','#c9cf9a',2.3));
 const g=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.MeshLambertMaterial({color:'#9ccf78'}));g.receiveShadow=true;S.add(g);
 const F=new Flock(S,240,2);
 window.mk=(i,x,z,yaw,o={})=>({id:i,look:member(i).L,p:{...pose0(),...(o.p||{})},pos:new T.Vector3(x,0,z),yaw,sq:0,jx:0,jy:0,jz:0,t:1+i,gait:0,gallop:0,happy:0,earV:0,...o,p:{...pose0(),...(o.p||{})}});
 window.shot=(L,w,h,p,t,fov=30)=>{R.setSize(w,h,false);const C=new T.PerspectiveCamera(fov,w/h,.05,200);C.position.set(...p);C.lookAt(...t);F.begin();for(const s of L){F.draw(s);F.blob(s.pos.x,0,s.pos.z,.42*s.look.size,.55*s.look.size,s.yaw,1)}F.end(L.length);R.render(S,C);return c.toDataURL('image/jpeg',.92)};window.plain=()=>{S.background.set('#e9ebf1');g.material=new T.MeshBasicMaterial({color:'#e9ebf1',toneMapped:false});R.shadowMap.enabled=false};
-window.dog=async()=>{const{Dog}=await import('../js/dog.js?v=1');const d=new Dog(S);d.show(true,0,0);d.y=0;d.yaw=.45;d.update(.01,{inside:(x,z)=>[x,z],sup:()=>0,solids:[]},{poff(){}},{puff(){}});};window.ok=1</script>
+window.dog=async()=>{const{Dog}=await import('../js/dog.js?v=2');const d=new Dog(S);d.show(true,0,0);d.y=0;d.yaw=.45;d.update(.01,{inside:(x,z)=>[x,z],sup:()=>0,solids:[]},{poff(){}},{puff(){}});};window.ok=1</script>

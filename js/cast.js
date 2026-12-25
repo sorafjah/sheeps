@@ -1,5 +1,5 @@
 // なかまたち：見た目と 性格
-import {makeLook} from './flock.js?v=1';
+import {makeLook} from './flock.js?v=2';
 // 性格：like=その行動の出やすさ  follow=つられやすさ  nerve=びっくりしやすさ  speed=はやさ
 export const PERS={
   boss:{kind:'リーダー気どり',follow:.05,nerve:.5,speed:1,like:{march:9,stare:2,hopline:3,climb:3}},
@@ -17,7 +17,12 @@ export const PERS={
   slow:{kind:'マイペース',follow:.08,nerve:.08,speed:.5,like:{loaf:7,graze:7,sit:4}},
   bleat:{kind:'おしゃべり',follow:.7,nerve:.7,speed:1,like:{bleat:12}},
   spin:{kind:'ぐるぐるずき',follow:.5,nerve:.5,speed:1.1,like:{circle:12}},
-  sneeze:{kind:'くしゃみや',follow:.6,nerve:.7,speed:1,like:{sneeze:10}}
+  sneeze:{kind:'くしゃみや',follow:.6,nerve:.7,speed:1,like:{sneeze:10}},
+  boke:{kind:'ぼけーっと',follow:.05,nerve:.05,speed:.6,like:{boke:14,stare:3}},
+  oshiri:{kind:'おしりおい',follow:.8,nerve:.4,speed:1.15,like:{oshiri:16}},
+  brave:{kind:'こわいものしらず',follow:.2,nerve:0,speed:1.15,brave:true,like:{come:4,climb:5,hurdle:5,butt:2}},
+  noro:{kind:'のんびりや',follow:.3,nerve:.05,speed:.28,slow:true,like:{march:3,stare:3,loaf:2}},
+  suwari:{kind:'すわりこみ',follow:.4,nerve:.1,speed:.8,like:{plop:14,sit:5}}
 };
 const c=(key,name,p,about,look,x={})=>({key,name,p,about,look,...x});
 export const CAST=[
@@ -36,7 +41,12 @@ export const CAST=[
   c('koro','ころん','clumsy','なにも ない ところで ころぶ。あおむけに なると おきられない。',{size:.92,wool:'cloud',fat:1.16,cw:'#fff8ea',cf:'#fbe0cc',eyeX:.68,eyeY:.08,eyeS:.92,blush:1,leg:.82,earA:-.7,knot:.9},{vo:1.05}),
   c('noko','のっこ','mount','たかい ところが すき。だれかの せなかも たかい ところ。',{size:.66,head:1.24,leg:1.05,cw:'#e9d3ae',cf:'#fff1e2',horn:'nub',ch:'#b79a72',eyeS:1.12,blush:1,knot:.7},{vo:1.45}),
   c('mofu','ろん毛','cling','じまんの ロングヘア。なでてもらうまで はなれない。',{wool:'long',cw:'#f6e3c0',cf:'#f1cfae',knot:1.35,kw:1.05,knotZ:.055,knotY:-.015,acc:'bell',size:1.02,ear:-.5,blush:1,eyeY:.06},{vo:.95}),
-  c('guru','ぐるめ','spin','まわりはじめると とまらない。めがねは だて。',{cw:'#efe9e2',cf:'#83706c',cl:'#70605c',acc:'glasses',ca:'#e0a33a',eyeS:.95,knot:1.25},{vo:.9})
+  c('guru','ぐるめ','spin','まわりはじめると とまらない。めがねは だて。',{cw:'#efe9e2',cf:'#83706c',cl:'#70605c',acc:'glasses',ca:'#e0a33a',eyeS:.95,knot:1.25},{vo:.9}),
+  c('howa','ほわ','boke','とおくを 見ている。なにも 見ていないかもしれない。',{wool:'cloud',cw:'#e6f1fb',cf:'#fde6d6',eye:'derp',derp:[.05,.3,-.05,.32],eyeS:1.05,knot:1.15,blush:1,ear:-.7},{vo:.9}),
+  c('kun','くんくん','oshiri','まえの おしりが 気になって しかたない。',{size:.9,cw:'#f8ecd2',cf:'#b98266',cl:'#a5715a',noseS:1.45,eyeS:1.08,knot:.65,earL:1.25,ear:-.6},{vo:1.2}),
+  c('don','どんと','brave','こわい ものが ない。わんこにも むかっていく。',{size:1.1,cw:'#fffaf0',cf:'#57494a',cl:'#4a3d3f',acc:'scarf',ca:'#3f8fc9',lid:.25,lidT:.45,knot:.85,horn:'nub',ch:'#e3cfa8'},{vo:.72}),
+  c('noso','のそり','noro','ついた ころには、みんな かえっている。',{size:1.15,fat:1.15,cw:'#d9ccb4',cf:'#ead3bd',lid:.55,knot:.9,ear:-.85,leg:.85},{vo:.6}),
+  c('peta','ぺたん','suwari','すぐ すわる。すわったら、てこでも うごかない。',{size:.95,fat:1.22,leg:.8,cw:'#ffe9ee',cf:'#fff0e2',acc:'flower',ca:'#ffb4c8',blush:1,lid:.2,knot:1.1},{vo:1.0})
 ];
 for(const m of CAST){m.L=makeLook(m.look)}
 // 17ひきめからは くみあわせで うまれる。番号が おなじなら いつも おなじ子

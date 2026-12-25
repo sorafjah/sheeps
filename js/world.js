@@ -2,8 +2,8 @@
 import * as T from 'three';
 import {mergeGeometries} from '../lib/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from '../lib/RoundedBoxGeometry.js';
-import {felt,U} from './flock.js?v=1';
-import {paint,ball,wool} from './geo.js?v=1';
+import {felt,U} from './flock.js?v=2';
+import {paint,ball,wool} from './geo.js?v=2';
 const {sin,cos,PI,max,min,abs,hypot,sqrt,random,atan2,pow}=Math,V3=T.Vector3,C=h=>new T.Color(h);
 const ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},rr=(a,b)=>a+random()*(b-a);
 const rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
