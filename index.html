@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ただただひつじ</title>
+<meta name="description" content="ひつじの群れを ただただ めでる3Dアプリ。つられて歩いて、ぶつかって、ころんで、ひっくりかえる。200ぴきまで ふやせます。牧場と、仕事中のデスクの上。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta property="og:title" content="ただただひつじ"><meta property="og:description" content="つられて、ぶつかって、ころぶ。200ぴきまで ふやせる ひつじを ただただ めでる3Dアプリ"><meta property="og:type" content="website"><meta property="og:url" content="https://sorafjah.github.io/sheeps/"><meta property="og:image" content="https://sorafjah.github.io/sheeps/ogp.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#dff3f8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ただただひつじ">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Maru+Gothic:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head><body class="sheet">
+<canvas id="cv" aria-label="ひつじたちの 3D画面"></canvas>
+<div id="load" role="status">ひつじを あつめています…</div><div id="flash"></div>
+<header id="top"><button id="bSet" class="tx">ばしょ</button><button id="bCrew" class="tx">なかま</button><span></span>
+<button id="bAuto" class="ic" aria-pressed="false" aria-label="おまかせカメラ"><svg viewBox="0 0 24 24"><rect x="2.500" y="7" width="12" height="10" rx="2.500"/><path d="M14.500 11l6-3v8l-6-3"/></svg></button>
+<button id="bCam" class="ic" aria-label="しゃしんをとる"><svg viewBox="0 0 24 24"><path d="M3.500 8h4l1.500-2.500h6L16.500 8h4v11h-17z"/><circle cx="12" cy="13" r="3.300"/></svg></button>
+<button id="bSnd" class="ic" aria-pressed="true" aria-label="音をけす"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><g class="on"><path d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.800a7.500 7.500 0 0 1 0 10.400"/></g><path class="off" d="M15.500 9.500l5 5m0-5l-5 5"/></svg></button>
+<button id="bHow" class="ic" aria-label="つかいかた"><b>？</b></button></header>
+<button id="chip"></button><div id="tip" role="status"></div>
+<div id="cnt"><p>ひつじが <b id="cn">0</b>ひき</p><button id="cx">おしまい</button></div>
+<nav id="bar">
+<button id="bMore"><i id="badge">0</i><svg viewBox="0 0 32 32"><path d="M9 22a5 5 0 0 1-1-9.700A6 6 0 0 1 18 8.500a5.500 5.500 0 0 1 7 6.500 4 4 0 0 1-2 7z" fill="currentColor" stroke="none"/><path d="M12 22v4M20 22v4"/><path d="M16 11.500v7M12.500 15h7" stroke="#fffaf0" stroke-width="2.800"/></svg>ふやす</button>
+<button id="bFood"><svg viewBox="0 0 32 32"><path d="M16 27C15 19 12 13 6 9c1 8 4 14 10 18zM16 27c1-8 4-14 10-18-1 8-4 14-10 18zM16 27c-2.500-8-2-15 0-22 2 7 2.500 14 0 22z" fill="currentColor" stroke="none"/></svg>くさ</button>
+<button id="bCall"><svg viewBox="0 0 32 32"><path d="M4 12h15.500a7 7 0 1 1-6.700 9L4 17z" fill="currentColor" stroke="none"/><circle cx="19.500" cy="19" r="2.600" fill="#fffaf0" stroke="none"/><path d="M23 4l-1.500 4M28 7l-3.500 3"/></svg>あつまれ</button>
+<button id="bDog" aria-pressed="false"><svg viewBox="0 0 32 32"><path d="M7 5l5 4h8l5-4 1 11c0 6-4 11-10 11S6 22 6 16z" fill="currentColor" stroke="none"/><g fill="#fffaf0" stroke="none"><circle cx="12" cy="16" r="1.700"/><circle cx="20" cy="16" r="1.700"/><ellipse cx="16" cy="21" rx="2.600" ry="1.900"/></g></svg>わんこ</button>
+<button id="bCount"><svg viewBox="0 0 32 32"><path d="M20 4a11 11 0 1 0 8 16A10 10 0 0 1 20 4z" fill="currentColor" stroke="none"/><path d="M22 7h5l-5 6h5" stroke-width="2.200"/></svg>かぞえる</button></nav>
+<main id="sheet"><section class="card">
+<button id="x" class="ic" aria-label="とじる" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<div id="how"><h1>ただただひつじ</h1><p class="lead">することは、とくにありません。</p>
+<ol class="hows">
+<li><figure><img src="img/how-pet.jpg?v=1" alt="ひつじを指でなでている絵" width="360" height="270"><svg viewBox="0 0 360 270"><path class="ar" d="M92 92q76-56 160-6"/><path class="ar" d="M241 60l13 27-30 3"/><use href="#hand" x="236" y="80"/></svg></figure><b>なでる</b>毛が へこみます</li>
+<li><figure><img src="img/how-lift.jpg?v=1" alt="ひつじを持ちあげて別のひつじに乗せている絵" width="360" height="270"><svg viewBox="0 0 360 270"><circle class="ring" cx="196" cy="70" r="26"/><use href="#hand" x="188" y="66"/><path class="ar" d="M100 60v64M80 104l20 22 20-22"/></svg></figure><b>もちあげる</b>だれかに のせる</li>
+<li><figure><img src="img/how-more.jpg?v=1" alt="空からひつじがたくさん落ちてくる絵" width="360" height="270"><svg viewBox="0 0 360 270"><path class="ar" d="M66 30v50M48 62l18 20 18-20M300 40v50M282 72l18 20 18-20"/></svg></figure><b>ふやす</b>ながおしで どっさり</li>
+<li><figure><img src="img/how-dog.jpg?v=1" alt="わんこがひつじの群れを追いかけている絵" width="360" height="270"><svg viewBox="0 0 360 270"><path class="ar" d="M300 236q-60 14-116-24"/><path class="ar" d="M212 200l-30 10 12 28"/><use href="#hand" x="286" y="176"/></svg></figure><b>わんこ</b>ゆびで おいかける</li>
+<li><figure><img src="img/how-food.jpg?v=1" alt="地面をタップして草をあげている絵" width="360" height="270"><svg viewBox="0 0 360 270"><circle class="ring" cx="188" cy="196" r="22"/><circle class="ring" cx="188" cy="196" r="38" opacity=".5"/><use href="#hand" x="180" y="192"/></svg></figure><b>くさをあげる</b>じめんを タップ</li>
+<li><figure><img src="img/how-count.jpg?v=1" alt="夜、ひつじが柵をとびこえている絵" width="360" height="270"><svg viewBox="0 0 360 270"><path class="ar" d="M76 150q104-128 208-6"/><path class="ar" d="M288 112l-3 34-31-9"/></svg></figure><b>かぞえる</b>ねむくなるまで</li></ol>
+<button id="toPick" class="go">つぎへ</button></div>
+<div id="pick" hidden><h2>ばしょ</h2><div class="two"><button data-set="place" data-val="meadow"><img src="img/p-meadow.jpg?v=1" alt="" width="360" height="240">牧場</button><button data-set="place" data-val="desk"><img src="img/p-desk.jpg?v=1" alt="" width="360" height="240">仕事中の デスク</button></div>
+<h2>そら</h2><div class="four"><button data-set="sky" data-val="day">ひる</button><button data-set="sky" data-val="eve">ゆうがた</button><button data-set="sky" data-val="night">よる</button><button data-set="sky" data-val="snow">ゆき</button></div>
+<h2>ひつじの かず</h2><div class="row"><button id="less" aria-label="へらす">−</button><input id="range" type="range" min="1" max="200" aria-label="ひつじの かず"><button id="more" aria-label="ふやす">＋</button><output id="num">24ひき</output></div>
+<div class="row two2"><button id="mus" aria-pressed="true">おんがく</button></div>
+<button id="go" class="go">めでる</button></div>
+<div id="crew" hidden><h2>なかま</h2><p class="note">17ひき目からは、見た目も 性格も ばらばらの 子が 来ます。</p><div id="cards"></div></div></section></main>
+<svg width="0" height="0" style="position:absolute"><symbol id="hand" viewBox="0 0 90 110" width="78" height="95" overflow="visible"><path d="M8 4c6-4 13-1 15 6l9 32 3-1c-1-8 11-11 14-3l1 3c1-7 12-8 14 0l1 5c3-5 11-4 13 3l5 22c3 14-3 24-10 29l1 8-34 8-3-8C24 101 14 84 4 72c-6-8 3-17 11-11l7 6L4 15C2 10 4 6 8 4z" fill="#fff" stroke="#5a4636" stroke-width="5" stroke-linejoin="round"/></symbol></svg>
+<script type="module" src="js/main.js?v=1"></script>
+</body></html>
